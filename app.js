@@ -166,6 +166,7 @@
   }
 
   function setScore(el, val, animate) {
+    el.dataset.len = String(String(val).length);   // lets CSS size 1- vs 2-digit scores
     if (el.textContent !== String(val)) {
       el.textContent = String(val);
       if (animate) {
