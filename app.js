@@ -216,7 +216,9 @@
     const d = document;
     if (!d.fullscreenElement && !d.webkitFullscreenElement) {
       const el = d.documentElement;
-      (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+      const req = (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+      // Lock to landscape where supported (Android Chrome, fullscreen only).
+      Promise.resolve(req).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
     } else {
       (d.exitFullscreen || d.webkitExitFullscreen || (() => {})).call(d);
     }
