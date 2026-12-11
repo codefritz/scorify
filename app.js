@@ -254,6 +254,12 @@
     $$('.js-newgame').forEach((b) => b.addEventListener('click', newGame));
     $('#btnPresent').addEventListener('click', togglePresentation);
     $('#btnFullscreen').addEventListener('click', toggleFullscreen);
+    // iPhone Safari has no Fullscreen API; installed PWAs are already fullscreen.
+    const rootEl = document.documentElement;
+    const canFs = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
+    const standalone = window.navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+    if (!canFs || standalone) $('#btnFullscreen').hidden = true;
     els.themeBtn.addEventListener('click', toggleTheme);
     $('#btnHelp').addEventListener('click', () => toggleHelp());
     $('#helpClose').addEventListener('click', () => toggleHelp(false));
