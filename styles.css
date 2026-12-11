@@ -153,6 +153,7 @@ body {
   letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  touch-action: none;   /* we handle tap / vertical swipe ourselves */
   text-shadow: 0 6px 40px rgba(0, 0, 0, .45);
   transform-origin: center;
 }
