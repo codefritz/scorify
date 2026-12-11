@@ -125,10 +125,37 @@
     render(true);
   }
 
+  /* ---------- Names in the URL (?p1=Alice&p2=Bob) ---------- */
+  const NAME_MAX = 40;
+  const DEFAULT_NAMES = { 1: 'Player 1', 2: 'Player 2' };
+
+  function applyNamesFromUrl() {
+    try {
+      const q = new URLSearchParams(location.search);
+      [1, 2].forEach((p) => {
+        const v = (q.get('p' + p) || '').trim().slice(0, NAME_MAX);
+        if (v) (p === 1 ? state.p1 : state.p2).name = v;
+      });
+    } catch (e) {}
+  }
+
+  function syncNamesToUrl() {
+    try {
+      const url = new URL(location.href);
+      [1, 2].forEach((p) => {
+        const name = (p === 1 ? state.p1 : state.p2).name;
+        if (name === DEFAULT_NAMES[p]) url.searchParams.delete('p' + p);
+        else url.searchParams.set('p' + p, name);
+      });
+      window.history.replaceState(null, '', url);
+    } catch (e) { /* e.g. file:// or sandboxed -> skip */ }
+  }
+
   function rename(p, value) {
-    const v = String(value || '').trim().slice(0, 40);
+    const v = String(value || '').trim().slice(0, NAME_MAX);
     if (v) (p === 1 ? state.p1 : state.p2).name = v;
     saveState();
+    syncNamesToUrl();
     render(false);
   }
 
@@ -235,6 +262,11 @@
         els.themeBtn.textContent = ui.theme === 'light' ? '☀' : '☾';
       }
     } catch (e) {}
+
+    // Names from a shared link override the stored ones.
+    applyNamesFromUrl();
+    saveState();
+    syncNamesToUrl();
 
     // Point / subtract / tap-to-score.
     $$('[data-add]').forEach((b) => b.addEventListener('click', () => addPoint(+b.dataset.add)));
