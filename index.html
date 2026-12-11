@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Scorify — Live Badminton Scoreboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Operator bar (hidden in presentation mode) -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">Scorify</span>
+        <span class="sub">badminton</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="tbtn js-undo" id="btnUndoTop" title="Undo last point (Z)">↶ Undo</button>
+        <button class="tbtn js-newgame" id="btnNewGameTop" title="New game / reset (N)">⟳ New game</button>
+        <button class="tbtn" id="btnPresent" title="Presentation mode (P)">▦ Present</button>
+        <button class="tbtn" id="btnFullscreen" title="Fullscreen (F)">⤢ Full</button>
+        <button class="tbtn" id="btnTheme" title="Toggle theme">☾</button>
+        <button class="tbtn" id="btnHelp" title="Help (?)">?</button>
+      </div>
+    </header>
+
+    <!-- 50:50 split scoreboard -->
+    <main class="board" id="board">
+      <section class="half" data-player="1">
+        <input class="name" data-name="1" aria-label="Player 1 name"
+               spellcheck="false" autocomplete="off" />
+        <div class="score" data-score="1" title="Tap to add a point">0</div>
+        <div class="controls">
+          <button class="pt" data-add="1" title="Point for this player (A / ←)">+ Point</button>
+          <button class="sub" data-sub="1" title="Take a point off this player">−</button>
+        </div>
+      </section>
+
+      <section class="half" data-player="2">
+        <input class="name" data-name="2" aria-label="Player 2 name"
+               spellcheck="false" autocomplete="off" />
+        <div class="score" data-score="2" title="Tap to add a point">0</div>
+        <div class="controls">
+          <button class="pt" data-add="2" title="Point for this player (D / →)">+ Point</button>
+          <button class="sub" data-sub="2" title="Take a point off this player">−</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Status / deuce / game-point -->
+    <footer class="statusbar">
+      <div class="status" id="status">In progress</div>
+      <div class="hint" id="hint">A / ← &nbsp;·&nbsp; P1 &nbsp;&nbsp; D / → &nbsp;·&nbsp; P2 &nbsp;&nbsp; Z undo &nbsp;&nbsp; N new game</div>
+    </footer>
+
+    <button class="present-exit" id="presentExit" hidden title="Exit presentation (P)">Exit</button>
+
+    <!-- Game-over overlay -->
+    <div class="overlay" id="overlay" hidden>
+      <div class="overlay-card">
+        <div class="overlay-label">Game</div>
+        <div class="overlay-result" id="overlayResult">—</div>
+        <button class="newgame js-newgame" id="btnNewGameOverlay">New game</button>
+      </div>
+    </div>
+
+    <!-- Help popover -->
+    <div class="popover" id="help" hidden>
+      <div class="popover-card">
+        <h2>Shortcuts</h2>
+        <ul>
+          <li><kbd>A</kbd> / <kbd>←</kbd> — point for Player 1</li>
+          <li><kbd>D</kbd> / <kbd>→</kbd> — point for Player 2</li>
+          <li><kbd>Z</kbd> — undo last point</li>
+          <li><kbd>N</kbd> — new game (reset)</li>
+          <li><kbd>P</kbd> — presentation mode</li>
+          <li><kbd>F</kbd> — fullscreen</li>
+          <li>Tap a name to rename · tap a score to add a point</li>
+        </ul>
+        <button class="close" id="helpClose">Close</button>
+      </div>
+    </div>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>

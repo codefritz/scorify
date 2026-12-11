@@ -1,0 +1,336 @@
+/* ===== Scorify — Live Badminton Scoreboard ===== */
+
+/* ---- Theme tokens (dark default, high contrast for projection) ---- */
+:root {
+  --bg: #0a0d14;
+  --bg-2: #10151f;
+  --half-1: rgba(0, 180, 255, 0.06);
+  --half-2: rgba(255, 150, 0, 0.06);
+  --score-1: #35d0ff;   /* player 1: cool */
+  --score-2: #ffb020;   /* player 2: warm */
+  --text: #e8eefc;
+  --muted: #8a93a8;
+  --divider: rgba(255, 255, 255, 0.10);
+  --accent: #35d0ff;
+  --win: #17c065;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg: #eef1f7;
+  --bg-2: #ffffff;
+  --half-1: rgba(0, 130, 220, 0.08);
+  --half-2: rgba(230, 120, 0, 0.08);
+  --score-1: #0058b0;
+  --score-2: #b8560a;
+  --text: #0d1424;
+  --muted: #5a6478;
+  --divider: rgba(0, 0, 0, 0.12);
+  --accent: #0058b0;
+  --win: #0a7d3c;
+}
+
+* { box-sizing: border-box; }
+
+/* The `hidden` HTML attribute must win over any author `display` rule
+   (e.g. .overlay { display: grid }), or hidden panels stay visible and
+   cover the board. */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---- Layout: top bar / board / status bar ---- */
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+/* ---- Top bar ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--divider);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: .5px; }
+.brand .sub {
+  color: var(--muted);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.tbtn {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: .85rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color .12s ease, background .12s ease;
+}
+.tbtn:hover { border-color: var(--accent); background: rgba(127, 127, 127, .08); }
+.tbtn:active { transform: scale(.97); }
+
+/* ---- 50:50 split board ---- */
+.board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  position: relative;
+}
+
+.half {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  justify-items: center;
+  padding: 1.5vh 2vw;
+  min-width: 0;
+  position: relative;
+  transition: background .2s ease;
+}
+.half[data-player="1"] { background: var(--half-1); }
+.half[data-player="2"] {
+  background: var(--half-2);
+  border-left: 2px solid var(--divider);
+}
+
+/* Editable player name, styled like a heading */
+.name {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: clamp(1rem, 3.4vh, 2.4rem);
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  width: 92%;
+  padding: 4px 6px;
+  outline: none;
+  border-radius: 8px;
+}
+.name:focus { border-bottom-color: var(--accent); background: rgba(127,127,127,.08); }
+
+/* The giant score — the focal point */
+.score {
+  font-size: clamp(6rem, 45vh, 40rem);
+  font-weight: 900;
+  line-height: .9;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  text-shadow: 0 6px 40px rgba(0, 0, 0, .45);
+  transform-origin: center;
+}
+.half[data-player="1"] .score { color: var(--score-1); }
+.half[data-player="2"] .score { color: var(--score-2); }
+
+/* Controls under each score */
+.controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 1.5vh;
+}
+.pt, .sub {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  border-radius: 14px;
+  transition: transform .06s ease, filter .12s ease;
+}
+.pt {
+  font-size: clamp(.95rem, 2.4vh, 1.6rem);
+  font-weight: 800;
+  padding: 12px 26px;
+  color: #001018;
+}
+.half[data-player="1"] .pt { background: var(--score-1); }
+.half[data-player="2"] .pt { background: var(--score-2); }
+.sub {
+  font-size: clamp(1.3rem, 3vh, 2rem);
+  font-weight: 800;
+  width: clamp(46px, 6.5vh, 78px);
+  height: clamp(46px, 6.5vh, 78px);
+  background: rgba(127, 127, 127, .16);
+  color: var(--text);
+}
+.pt:hover, .sub:hover { filter: brightness(1.1); }
+.pt:active, .sub:active { transform: scale(.93); }
+
+/* Winner highlight */
+.half.win { background: rgba(23, 192, 101, .12); }
+.half.win .score { color: var(--win); text-shadow: 0 0 46px var(--win); }
+
+/* ---- Status bar ---- */
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: var(--bg-2);
+  border-top: 1px solid var(--divider);
+  min-height: 44px;
+}
+.status {
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: clamp(.9rem, 2.2vh, 1.4rem);
+}
+.status.deuce, .status.gp { color: var(--accent); }
+.status.over { color: var(--win); }
+.hint { color: var(--muted); font-size: .78rem; text-align: right; }
+
+/* ---- Game-over overlay ---- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 6, 12, .80);
+  backdrop-filter: blur(5px);
+  z-index: 30;
+}
+.overlay-card {
+  text-align: center;
+  background: var(--bg-2);
+  border: 1px solid var(--divider);
+  border-radius: 24px;
+  padding: 42px 64px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+}
+.overlay-label {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: .9rem;
+}
+.overlay-result {
+  font-size: clamp(1.8rem, 8vh, 5rem);
+  font-weight: 900;
+  margin: 10px 0 26px;
+  color: var(--win);
+}
+.newgame {
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  padding: 14px 36px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  background: var(--win);
+  color: #00100a;
+}
+.newgame:hover { filter: brightness(1.08); }
+
+/* ---- Help popover ---- */
+.popover {
+  position: absolute;
+  top: 60px;
+  right: 16px;
+  z-index: 40;
+}
+.popover-card {
+  background: var(--bg-2);
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  padding: 18px 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  max-width: 320px;
+}
+.popover-card h2 { margin: 0 0 10px; font-size: 1rem; }
+.popover-card ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.9; }
+.popover-card li { margin: 0; }
+.popover kbd {
+  background: rgba(127,127,127,.18);
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-family: inherit;
+  color: var(--text);
+  font-size: .85rem;
+}
+.popover .close {
+  margin-top: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  padding: 7px 16px;
+}
+
+/* ---- Presentation exit ---- */
+.present-exit {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 35;
+  background: rgba(127,127,127,.18);
+  color: var(--text);
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: .8rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ---- Presentation mode: clean display, operator chrome hidden ---- */
+body.presenting .topbar,
+body.presenting .statusbar,
+body.presenting .controls { display: none; }
+body.presenting .hint { display: none; }
+body.presenting .name { pointer-events: none; }
+
+/* ---- Score pulse on point ---- */
+@keyframes pulse {
+  0% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.score.pulse { animation: pulse .18s ease-out; }
+
+/* ---- Small screens ---- */
+@media (max-width: 640px) {
+  .topbar-actions .tbtn { padding: 5px 9px; font-size: .78rem; }
+  .hint { display: none; }
+  .overlay-card { padding: 28px 34px; }
+}
