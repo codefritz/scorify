@@ -275,6 +275,7 @@
     $$('[data-sub]').forEach((b) => b.addEventListener('click', () => subPoint(+b.dataset.sub)));
     // Score gestures: tap or swipe up = +1, swipe down = -1.
     const SWIPE_MIN = 40, TAP_MAX = 10;
+    const portraitMq = window.matchMedia('(orientation: portrait)');
     $$('[data-score]').forEach((el) => {
       const p = +el.dataset.score;
       let start = null;
@@ -285,8 +286,10 @@
       });
       el.addEventListener('pointerup', (e) => {
         if (!start || start.id !== e.pointerId) return;
-        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        let dx = e.clientX - start.x, dy = e.clientY - start.y;
         start = null;
+        // In portrait the UI is rotated 90deg clockwise: map screen deltas to UI deltas.
+        if (portraitMq.matches) [dx, dy] = [dy, -dx];
         if (Math.abs(dx) <= TAP_MAX && Math.abs(dy) <= TAP_MAX) addPoint(p);                      // tap
         else if (Math.abs(dy) >= SWIPE_MIN && Math.abs(dy) > 1.5 * Math.abs(dx)) {                // vertical swipe
           if (dy < 0) addPoint(p); else subPoint(p);

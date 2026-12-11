@@ -349,13 +349,16 @@ body.presenting .score[data-len="3"] { font-size: min(85vh, 23vw); }
   .overlay-card { padding: 28px 34px; }
 }
 
-/* ---- Landscape only: ask portrait users to rotate ---- */
-.rotate-hint { display: none; }
-@media (orientation: portrait) and (max-width: 900px) {
-  .rotate-hint {
-    display: flex; position: fixed; inset: 0; z-index: 1000;
-    align-items: center; justify-content: center; text-align: center;
-    padding: 32px; font-size: 1.3rem; font-weight: 600;
-    background: var(--bg, #0a0d14); color: var(--text, #fff);
+/* ---- Landscape only: in portrait, rotate the whole UI 90deg ---- */
+@media (orientation: portrait) {
+  .app {
+    position: fixed;
+    top: 0;
+    left: 100vw;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform: rotate(90deg);
+    transform-origin: top left;
   }
 }
