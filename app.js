@@ -1,6 +1,6 @@
 /* ===== Scorify — Live Badminton Scoreboard =====
  * Client-only: no backend. State persists in localStorage.
- * Single game, badminton rules: first to 21, win by 2, cap 31.
+ * Best of 3 sets; each set: first to 21, win by 2, cap 31.
  */
 (() => {
   'use strict';
@@ -8,7 +8,8 @@
   const STORE_KEY = 'scorify:match';
   const UI_KEY = 'scorify:ui';
   const MAX = 31;          // absolute cap (30-30 -> first to 31)
-  const TARGET = 21;       // points to win
+  const TARGET = 21;       // points to win a set
+  const SETS_TO_WIN = 2;   // best of 3
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -17,6 +18,11 @@
     status: $('#status'),
     overlay: $('#overlay'),
     overlayResult: $('#overlayResult'),
+    overlayLabel: $('#overlayLabel'),
+    overlayTable: $('#overlayTable'),
+    nextSet: $('#btnNextSet'),
+    newMatch: $('#btnNewGameOverlay'),
+    setPips: { 1: $('[data-sets="1"]'), 2: $('[data-sets="2"]') },
     help: $('#help'),
     presentExit: $('#presentExit'),
     themeBtn: $('#btnTheme'),
@@ -31,7 +37,7 @@
   let presenting = false;
 
   function defaultState() {
-    return { p1: { name: 'Player 1', score: 0 }, p2: { name: 'Player 2', score: 0 }, winner: null };
+    return { p1: { name: 'Player 1', score: 0 }, p2: { name: 'Player 2', score: 0 }, winner: null, sets: [] };
   }
 
   function clampScore(n) {
@@ -52,6 +58,10 @@
         s.p2.score = clampScore(s.p2.score);
         // Derive winner from the scores so stored state can never be stale.
         s.winner = computeWinner(s.p1.score, s.p2.score);
+        // Finished sets of earlier rounds (older saves have none).
+        s.sets = (Array.isArray(s.sets) ? s.sets : []).slice(0, SETS_TO_WIN * 2 - 2).map((x) => ({
+          s1: clampScore(x && x.s1), s2: clampScore(x && x.s2),
+        })).filter((x) => computeWinner(x.s1, x.s2));
         return s;
       }
     } catch (e) { /* corrupt / unavailable storage -> fresh state */ }
@@ -82,6 +92,30 @@
 
   const nameOf = (p) => (p === 1 ? state.p1.name : state.p2.name);
   const scoreOf = (p) => (p === 1 ? state.p1.score : state.p2.score);
+
+  /* ---------- Sets (best of 3) ---------- */
+  // state.sets holds the sets already closed with "Next set". A set that has a
+  // winner but is not yet closed still counts, so everything is derived.
+  const allSets = () => state.sets.concat(state.winner ? [{ s1: state.p1.score, s2: state.p2.score }] : []);
+  const setsWon = (p) => allSets().filter((x) => computeWinner(x.s1, x.s2) === p).length;
+  function matchWinner() {
+    if (setsWon(1) >= SETS_TO_WIN) return 1;
+    if (setsWon(2) >= SETS_TO_WIN) return 2;
+    return null;
+  }
+  const currentSetNo = () => state.sets.length + 1;
+  const matchInProgress = () => !matchWinner() && (state.sets.length > 0 || state.p1.score > 0 || state.p2.score > 0);
+
+  function nextSet() {
+    if (!state.winner || matchWinner()) return;
+    state.sets.push({ s1: state.p1.score, s2: state.p2.score });
+    state.p1.score = 0;
+    state.p2.score = 0;
+    state.winner = null;
+    history = [];
+    saveState();
+    render(true);
+  }
 
   /* ---------- Scoring actions ---------- */
   function addPoint(p) {
@@ -117,6 +151,8 @@
   }
 
   function newGame() {
+    if (matchInProgress() && !window.confirm('Discard the current match and start a new one?')) return;
+    state.sets = [];
     state.p1.score = 0;
     state.p2.score = 0;
     state.winner = null;
@@ -162,13 +198,15 @@
   /* ---------- Rendering ---------- */
   function statusInfo() {
     const s1 = state.p1.score, s2 = state.p2.score;
-    if (state.winner) return { level: 'over', text: `${nameOf(state.winner)} wins ${s1}–${s2}` };
+    const mw = matchWinner();
+    if (mw) return { level: 'over', text: `${nameOf(mw)} wins the match ${setsWon(mw)}–${setsWon(mw === 1 ? 2 : 1)}` };
+    if (state.winner) return { level: 'over', text: `Set ${currentSetNo()}: ${nameOf(state.winner)} wins ${s1}–${s2}` };
     const g1 = wouldWin(s1, s2), g2 = wouldWin(s2, s1);
-    if (g1 && g2) return { level: 'gp', text: 'Game point — both' };
-    if (g1) return { level: 'gp', text: `Game point — ${state.p1.name}` };
-    if (g2) return { level: 'gp', text: `Game point — ${state.p2.name}` };
-    if (s1 === s2 && s1 >= TARGET) return { level: 'deuce', text: `Deuce ${s1}–${s2}` };
-    return { level: 'live', text: 'In progress' };
+    if (g1 && g2) return { level: 'gp', text: `Set ${currentSetNo()} · Game point — both` };
+    if (g1) return { level: 'gp', text: `Set ${currentSetNo()} · Game point — ${state.p1.name}` };
+    if (g2) return { level: 'gp', text: `Set ${currentSetNo()} · Game point — ${state.p2.name}` };
+    if (s1 === s2 && s1 >= TARGET) return { level: 'deuce', text: `Set ${currentSetNo()} · Deuce ${s1}–${s2}` };
+    return { level: 'live', text: `Set ${currentSetNo()} · In progress` };
   }
 
   function render(animate) {
@@ -184,12 +222,47 @@
     els.status.textContent = st.text;
     els.status.className = 'status ' + st.level;
 
+    [1, 2].forEach((p) => {
+      const won = setsWon(p);
+      els.setPips[p].setAttribute('aria-label', `${won} sets won`);
+      Array.from(els.setPips[p].children).forEach((pip, i) => pip.classList.toggle('on', i < won));
+    });
+
     if (state.winner) {
-      els.overlayResult.textContent = `${nameOf(state.winner)} wins ${state.p1.score}–${state.p2.score}`;
+      const mw = matchWinner();
+      els.overlayLabel.textContent = mw ? 'Match' : `Set ${currentSetNo()}`;
+      els.overlayResult.textContent = mw
+        ? `${nameOf(mw)} wins ${setsWon(mw)}–${setsWon(mw === 1 ? 2 : 1)}`
+        : `${nameOf(state.winner)} wins ${state.p1.score}–${state.p2.score}`;
+      renderSetTable();
+      els.nextSet.hidden = !!mw;
       els.overlay.hidden = false;
     } else {
       els.overlay.hidden = true;
     }
+  }
+
+  // Overview table: one row per player, one column per set, plus sets won.
+  function renderSetTable() {
+    const sets = allSets();
+    const t = els.overlayTable;
+    t.textContent = '';
+    const row = (cells, cls) => {
+      const tr = document.createElement('tr');
+      if (cls) tr.className = cls;
+      cells.forEach(([txt, c, tag]) => {
+        const td = document.createElement(tag || 'td');
+        td.textContent = txt;
+        if (c) td.className = c;
+        tr.appendChild(td);
+      });
+      t.appendChild(tr);
+    };
+    row([['', '', 'th']].concat(sets.map((_, i) => ['Set ' + (i + 1), '', 'th']), [['Sets', '', 'th']]));
+    [1, 2].forEach((p) => {
+      row([[nameOf(p), 'pname'], ...sets.map((x) => [p === 1 ? x.s1 : x.s2, computeWinner(x.s1, x.s2) === p ? 'setwin' : '']), [setsWon(p), 'total']],
+        'p' + p + (matchWinner() === p ? ' mwin' : ''));
+    });
   }
 
   function setScore(el, val, animate) {
@@ -310,6 +383,7 @@
     // Top bar + overlay buttons.
     $$('.js-undo').forEach((b) => b.addEventListener('click', undo));
     $$('.js-newgame').forEach((b) => b.addEventListener('click', newGame));
+    els.nextSet.addEventListener('click', nextSet);
     $('#btnPresent').addEventListener('click', togglePresentation);
     $('#btnFullscreen').addEventListener('click', toggleFullscreen);
     // iPhone Safari has no Fullscreen API; installed PWAs are already fullscreen.

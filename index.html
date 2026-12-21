@@ -27,7 +27,7 @@
       </div>
       <div class="topbar-actions">
         <button class="tbtn js-undo" id="btnUndoTop" title="Undo last point (Z)">↶ Undo</button>
-        <button class="tbtn js-newgame" id="btnNewGameTop" title="New game / reset (N)">⟳ New game</button>
+        <button class="tbtn js-newgame" id="btnNewGameTop" title="New match / reset (N)">⟳ New match</button>
         <button class="tbtn" id="btnPresent" title="Presentation mode (P)">▦ Present</button>
         <button class="tbtn" id="btnFullscreen" title="Fullscreen (F)">⤢ Full</button>
         <button class="tbtn" id="btnTheme" title="Toggle theme">☾</button>
@@ -40,6 +40,7 @@
       <section class="half" data-player="1">
         <input class="name" data-name="1" aria-label="Player 1 name"
                spellcheck="false" autocomplete="off" />
+        <div class="sets" data-sets="1" role="img"><span class="pip"></span><span class="pip"></span></div>
         <div class="score" data-score="1" title="Tap to add a point">0</div>
         <div class="controls">
           <button class="pt" data-add="1" title="Point for this player (A / ←)">+ Point</button>
@@ -50,6 +51,7 @@
       <section class="half" data-player="2">
         <input class="name" data-name="2" aria-label="Player 2 name"
                spellcheck="false" autocomplete="off" />
+        <div class="sets" data-sets="2" role="img"><span class="pip"></span><span class="pip"></span></div>
         <div class="score" data-score="2" title="Tap to add a point">0</div>
         <div class="controls">
           <button class="pt" data-add="2" title="Point for this player (D / →)">+ Point</button>
@@ -61,7 +63,7 @@
     <!-- Status / deuce / game-point -->
     <footer class="statusbar">
       <div class="status" id="status">In progress</div>
-      <div class="hint" id="hint">A / ← &nbsp;·&nbsp; P1 &nbsp;&nbsp; D / → &nbsp;·&nbsp; P2 &nbsp;&nbsp; Z undo &nbsp;&nbsp; N new game</div>
+      <div class="hint" id="hint">A / ← &nbsp;·&nbsp; P1 &nbsp;&nbsp; D / → &nbsp;·&nbsp; P2 &nbsp;&nbsp; Z undo &nbsp;&nbsp; N new match</div>
     </footer>
 
     <button class="present-exit" id="presentExit" hidden title="Exit presentation (P)">Exit</button>
@@ -69,9 +71,13 @@
     <!-- Game-over overlay -->
     <div class="overlay" id="overlay" hidden>
       <div class="overlay-card">
-        <div class="overlay-label">Game</div>
+        <div class="overlay-label" id="overlayLabel">Set</div>
         <div class="overlay-result" id="overlayResult">—</div>
-        <button class="newgame js-newgame" id="btnNewGameOverlay">New game</button>
+        <table class="set-table" id="overlayTable" aria-label="Set overview"></table>
+        <div class="overlay-actions">
+          <button class="newgame" id="btnNextSet">Next set</button>
+          <button class="newgame alt js-newgame" id="btnNewGameOverlay">New match</button>
+        </div>
       </div>
     </div>
 
@@ -83,7 +89,8 @@
           <li><kbd>A</kbd> / <kbd>←</kbd> — point for Player 1</li>
           <li><kbd>D</kbd> / <kbd>→</kbd> — point for Player 2</li>
           <li><kbd>Z</kbd> — undo last point</li>
-          <li><kbd>N</kbd> — new game (reset)</li>
+          <li><kbd>N</kbd> — new match (reset)</li>
+          <li>Best of 3 sets: first to win 2 sets takes the match · tap <em>Next set</em> after each set</li>
           <li><kbd>P</kbd> — presentation mode</li>
           <li><kbd>F</kbd> — fullscreen</li>
           <li>Tap a name to rename · tap or swipe up on a score to add a point · swipe down to remove one</li>

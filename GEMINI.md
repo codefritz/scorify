@@ -71,6 +71,8 @@ Implemented in `app.js`:
   - Can display game point for Player 1, Player 2, or both (e.g. 29–29).
 - **Deuce Detection**:
   - Scores are tied at $\ge 20$ (`s1 === s2 && s1 >= 20`).
+- **Best of 3 sets**:
+  - `state.sets` holds closed sets; a set with a winner counts toward `setsWon`/`matchWinner` even before it is closed. First to 2 sets wins the match.
 - **Undo Stack**:
   - Maintains up to 300 previous score snapshots (`{ s1, s2 }`).
 
@@ -84,7 +86,8 @@ Two `localStorage` keys are used:
    {
      "p1": { "name": "Player 1", "score": 0 },
      "p2": { "name": "Player 2", "score": 0 },
-     "winner": null // 1, 2, or null (derived upon load)
+     "winner": null, // 1, 2, or null (derived upon load): winner of the current set
+     "sets": [{ "s1": 21, "s2": 15 }] // sets closed via "Next set"
    }
    ```
 2. `scorify:ui`:

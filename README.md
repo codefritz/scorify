@@ -1,6 +1,6 @@
 # Scorify — Live Badminton Scoreboard
 
-A scoreboard for a single badminton match that runs **entirely in the browser** —
+A scoreboard for a best-of-3 badminton match that runs **entirely in the browser** —
 no backend, no build step, no dependencies. Scores and player names are saved in
 the browser's `localStorage`, so a screen refresh or power blip never loses the
 match.
@@ -24,8 +24,10 @@ with a giant high-contrast score. Numbers count **0 → 21, up to 31 at deuce**
 - Tap a **score** or its **+ Point** button to add a point.
 - The **−** button takes a point off that player.
 - Tap a **name** to rename a player.
-- When a side wins, scoring locks and a **game-over** card shows the result.
-- **New game** resets to 0–0.
+- When a side wins a set, scoring locks and a **set-over** card shows the set overview. Tap **Next set** to continue.
+- The first player to win **2 sets** wins the match; the final card shows a table of all set scores.
+- Sets won are shown as dots under each name.
+- **New match** resets everything (asks for confirmation while a match is in progress).
 
 ## Controls
 
@@ -34,7 +36,7 @@ with a giant high-contrast score. Numbers count **0 → 21, up to 31 at deuce**
 | Point for Player 1 | tap score · `A` · `←` |
 | Point for Player 2 | tap score · `D` · `→` |
 | Undo last point | `Z` |
-| New game / reset | `N` |
+| New match / reset | `N` |
 | Presentation mode (clean display) | `P` |
 | Fullscreen | `F` |
 | Help | `?` |
@@ -61,5 +63,6 @@ projects. Press `F` for fullscreen.
 
 ## Notes / future work
 
-Single game only (no games-won / best-of tracking). Adding a multi-game match,
-a rally clock, or a small match-history list are natural next steps.
+The set overview is display-only for now; exporting the result to another system
+(copy/download JSON or a webhook POST) is a natural next step, as are a rally clock
+and a match-history list.

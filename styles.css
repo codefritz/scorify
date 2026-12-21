@@ -112,7 +112,7 @@ body {
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   align-items: center;
   justify-items: center;
   padding: 1.5vh 2vw;
@@ -362,3 +362,27 @@ body.presenting .score[data-len="3"] { font-size: min(85vh, 23vw); }
     transform-origin: top left;
   }
 }
+
+/* ---- Sets won (pips under the name) ---- */
+.sets { display: flex; gap: 10px; margin-top: 4px; }
+.pip {
+  width: clamp(12px, 2.6vh, 26px);
+  height: clamp(12px, 2.6vh, 26px);
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  transition: background .2s ease, border-color .2s ease;
+}
+.pip.on { background: var(--win); border-color: var(--win); }
+
+/* ---- Set overview table ---- */
+.set-table { margin: 0 auto 26px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.set-table th { color: var(--muted); font-size: .85rem; letter-spacing: 2px; text-transform: uppercase; padding: 4px 16px; }
+.set-table td { font-size: clamp(1.2rem, 4vh, 2.2rem); font-weight: 800; padding: 6px 16px; }
+.set-table .pname { text-align: left; text-transform: uppercase; letter-spacing: 1px; }
+.set-table .setwin { color: var(--win); }
+.set-table .total { border-left: 2px solid var(--divider); }
+.set-table .p1 .pname { color: var(--score-1); }
+.set-table .p2 .pname { color: var(--score-2); }
+.set-table .mwin .total { color: var(--win); }
+.overlay-actions { display: flex; gap: 14px; justify-content: center; }
+.newgame.alt { background: transparent; color: var(--text); border: 2px solid var(--divider); }
