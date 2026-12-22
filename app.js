@@ -21,6 +21,9 @@
     overlayLabel: $('#overlayLabel'),
     overlayTable: $('#overlayTable'),
     nextSet: $('#btnNextSet'),
+    modal: $('#newMatchModal'),
+    modalForm: $('#newMatchForm'),
+    modalName: { 1: $('#nmName1'), 2: $('#nmName2') },
     newMatch: $('#btnNewGameOverlay'),
     setPips: { 1: $('[data-sets="1"]'), 2: $('[data-sets="2"]') },
     help: $('#help'),
@@ -104,7 +107,6 @@
     return null;
   }
   const currentSetNo = () => state.sets.length + 1;
-  const matchInProgress = () => !matchWinner() && (state.sets.length > 0 || state.p1.score > 0 || state.p2.score > 0);
 
   function nextSet() {
     if (!state.winner || matchWinner()) return;
@@ -150,8 +152,28 @@
     render(true);
   }
 
+  // "New match" opens a modal where the names can be (optionally) chosen.
+  function openNewMatch() {
+    [1, 2].forEach((p) => {
+      const n = nameOf(p);
+      els.modalName[p].value = n === DEFAULT_NAMES[p] ? '' : n;
+    });
+    els.modal.hidden = false;
+    els.modalName[1].focus();
+  }
+  const closeNewMatch = () => { els.modal.hidden = true; };
+
+  function startMatch() {
+    [1, 2].forEach((p) => {
+      const v = els.modalName[p].value.trim().slice(0, NAME_MAX) || DEFAULT_NAMES[p];
+      (p === 1 ? state.p1 : state.p2).name = v;
+    });
+    syncNamesToUrl();
+    closeNewMatch();
+    newGame();
+  }
+
   function newGame() {
-    if (matchInProgress() && !window.confirm('Discard the current match and start a new one?')) return;
     state.sets = [];
     state.p1.score = 0;
     state.p2.score = 0;
@@ -312,11 +334,12 @@
   function onKey(e) {
     // Don't hijack keys while the scorer is typing a name.
     if (e.target && e.target.dataset && e.target.dataset.name) return;
+    if (!els.modal.hidden) { if (e.key === 'Escape') closeNewMatch(); return; }
     switch (e.key.toLowerCase()) {
       case 'a': case 'arrowleft': addPoint(1); e.preventDefault(); break;
       case 'd': case 'arrowright': addPoint(2); e.preventDefault(); break;
       case 'z': undo(); e.preventDefault(); break;
-      case 'n': newGame(); e.preventDefault(); break;
+      case 'n': openNewMatch(); e.preventDefault(); break;
       case 'f': toggleFullscreen(); e.preventDefault(); break;
       case 'p': togglePresentation(); e.preventDefault(); break;
       case '?': toggleHelp(); e.preventDefault(); break;
@@ -382,7 +405,14 @@
 
     // Top bar + overlay buttons.
     $$('.js-undo').forEach((b) => b.addEventListener('click', undo));
-    $$('.js-newgame').forEach((b) => b.addEventListener('click', newGame));
+    $$('.js-newgame').forEach((b) => b.addEventListener('click', openNewMatch));
+    els.modalForm.addEventListener('submit', (e) => { e.preventDefault(); startMatch(); });
+    $('#nmCancel').addEventListener('click', closeNewMatch);
+    els.modal.addEventListener('pointerdown', (e) => { if (e.target === els.modal) closeNewMatch(); });
+    [1, 2].forEach((p) => els.modalName[p].addEventListener('keydown', (e) => {
+      e.stopPropagation();             // typing must not trigger scoreboard hotkeys
+      if (e.key === 'Escape') closeNewMatch();
+    }));
     els.nextSet.addEventListener('click', nextSet);
     $('#btnPresent').addEventListener('click', togglePresentation);
     $('#btnFullscreen').addEventListener('click', toggleFullscreen);

@@ -413,3 +413,16 @@ body.presenting .score[data-len="3"] { font-size: min(92vh, 25vw); }
 .set-table .p2 .pname { color: #6c93ff; }
 [data-theme="light"] .set-table .p1 .pname { color: #c42a30; }
 [data-theme="light"] .set-table .p2 .pname { color: #1d4ed8; }
+
+/* ---- New match modal ---- */
+.overlay.modal { z-index: 50; }
+.overlay.modal .overlay-card { min-width: min(92vw, 420px); }
+.field { display: block; text-align: left; margin: 16px 0; color: var(--muted); font-size: .85rem; letter-spacing: 2px; text-transform: uppercase; }
+.field input {
+  display: block; width: 100%; margin-top: 6px; padding: 12px 14px;
+  font: inherit; font-size: 1.2rem; font-weight: 700; letter-spacing: 0; text-transform: none;
+  color: var(--text); background: transparent; border-radius: 12px; border: 2px solid var(--divider); outline: none;
+}
+.field.p1 input:focus { border-color: #e5484d; }
+.field.p2 input:focus { border-color: #1d4ed8; }
+.overlay.modal .overlay-actions { margin-top: 22px; }

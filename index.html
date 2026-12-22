@@ -81,6 +81,23 @@
       </div>
     </div>
 
+    <!-- New match modal: optional player names -->
+    <div class="overlay modal" id="newMatchModal" hidden>
+      <form class="overlay-card" id="newMatchForm" autocomplete="off">
+        <div class="overlay-label">New match</div>
+        <label class="field p1">Player 1
+          <input id="nmName1" maxlength="40" placeholder="Player 1" spellcheck="false" />
+        </label>
+        <label class="field p2">Player 2
+          <input id="nmName2" maxlength="40" placeholder="Player 2" spellcheck="false" />
+        </label>
+        <div class="overlay-actions">
+          <button type="submit" class="newgame">Start match</button>
+          <button type="button" class="newgame alt" id="nmCancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+
     <!-- Help popover -->
     <div class="popover" id="help" hidden>
       <div class="popover-card">
